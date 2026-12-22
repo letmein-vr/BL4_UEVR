@@ -334,7 +334,7 @@ local function update()
 			hideWeaponFromCapture(current.instance, mesh)
 			local d = lensDistance(current.instance)
 			setStatus(current.status .. string.format(" | eye %s cm - %s",
-				d ~= nil and string.format("%.0f", d) or "?", current.instance:isDisplaying() and "showing (ADS)" or "hidden"))
+				d ~= nil and string.format("%.0f", d) or "?", current.instance:isDisplaying() and "showing" or "hidden"))
 		end
 		return
 	end
@@ -399,8 +399,9 @@ uevrUtils.registerPreEngineTickCallback(function(engine, delta)
 	end
 	local instance = current.instance
 	if instance == nil or current.sightObj == nil then return end
-	-- shown only while aiming down sights
+	-- shown while aiming down sights; optionally also with the gun held to the eye (bl4_vr_immersive_ads.lua)
 	local ads = isAimingDownSights()
+		or (value("bl4_pip_at_eye", false) == true and _G.bl4GunAtEye ~= nil and _G.bl4GunAtEye() == true)
 	-- The game re-shows the gun with its attached children (SetVisibility propagation) when a newly picked-up / equipped
 	-- gun becomes visible, which re-showed the lens and the scene capture while the PiP was meant to be hidden (shown
 	-- until the first ADS, 2026-11-05; OW2 had the same). So the real visibility is checked every frame, not only the

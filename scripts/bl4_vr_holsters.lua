@@ -127,6 +127,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 local quietUntil = 0
 local keyBusy = false
+_G.bl4HolsterQuiet = function() return os.clock() < quietUntil end -- bl4_vr_immersive_ads.lua: no trigger meanwhile
 
 local function sendEvent(name, data)
     pcall(function() uevr.api:dispatch_custom_event(name, data) end)

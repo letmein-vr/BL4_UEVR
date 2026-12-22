@@ -1163,6 +1163,21 @@ local function analyze()
                         info(string.format("item parks at its rest: docks at %.2f-%.2f s, (%.1f, %.1f, %.1f)", bestS.t0, bestS.t1,
                             bestS.ref.loc.X, bestS.ref.loc.Y, bestS.ref.loc.Z))
                     end
+                elseif res.item.docked and #group == 0 then
+                    -- the opposite (2026-12-22, Daedalus pistol DAD_PS_Mag_02): drawn on the gun at idle, no rounds of its
+                    -- own and it ends the reload at its rest = the magazine, not a loader. Its way home after the ammo
+                    -- counts is fast (> 6 cm in a frame), which the dock test above took for a teleport: it was seated
+                    -- 22 cm above the gun, never dropped out and vanished after the insert.
+                    local hpath = insertPath(frames, ib, rest, best.t0)
+                    if hpath ~= nil then
+                        res.item.docked, res.item.seat = nil, nil
+                        res.item.approach = packT(hpath.approach)
+                        res.item.depth = r3(hpath.depth)
+                        res.item.axis = { X = r3(hpath.axis.X), Y = r3(hpath.axis.Y), Z = r3(hpath.axis.Z) }
+                        res.item.seatT = r3(hpath.seatT)
+                        info(string.format("item sits on the gun at idle: a magazine, seats at %.2f s, axis (%.2f, %.2f, %.2f)",
+                            hpath.seatT or 0, hpath.axis.X, hpath.axis.Y, hpath.axis.Z))
+                    end
                 end
             end
         end

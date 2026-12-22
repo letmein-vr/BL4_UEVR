@@ -51,6 +51,10 @@ gun's `behaviors` points at its definition from +0x38 (not reflected). The plugi
 `BehaviorClass` asset name equals the behavior's class name, then clears the flag with an SEH-guarded write. The
 offsets come from reflection. The scope mask mesh and vignette are hidden by `scripts/bl4_vr_scope.lua`.
 
+The same definition decides whether the crosshair stays while aiming (`bShowCrosshairWhenZoomed`, 2026-12-22). The
+plugin sets it for the gun in hand while `scripts/bl4_main.lua` sends the custom event `bl4.ads_crosshair` = `1` (panel
+option "Keep the crosshair while aiming down sights"), and puts back only what it changed on `0`.
+
 ## Grapple hand aim (2026-11-05)
 
 BL4 scores grapple targets against the camera's cached view (`PlayerCameraManager.CameraCachePrivate.POV`). GbxAudio

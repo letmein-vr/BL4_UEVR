@@ -1132,6 +1132,7 @@ end)
 -- whenever the live component's material is not ours, and whenever a setting changes.
 table.insert(_G.BL4_SECTIONS, { order = 0.6, label = "Reticule", layout = {
 	{ widgetType = "checkbox", id = "bl4_ret_game", label = "Use the game's crosshair at the aim point (needs the BL4 UEVR build)", initialValue = true },
+	{ widgetType = "checkbox", id = "bl4_ret_ads", label = "Keep the crosshair while aiming down sights", initialValue = true },
 	{ widgetType = "slider_float", id = "bl4_ret_game_scale", label = "Game crosshair size", initialValue = 1.0, range = { 0.25, 4.0 } },
 	{ widgetType = "slider_int", id = "bl4_ret_game_crop", label = "Game crosshair crop (UI pixels)", initialValue = 256, range = { 64, 512 } },
 	{ widgetType = "slider_float", id = "bl4_ret_game_maxdist", label = "Game crosshair max distance (m)", initialValue = 50.0, range = { 2.0, 100.0 } },
@@ -1216,6 +1217,7 @@ local GAME_RETICLE_KEY = "BL4_ReticleLayer"
 local gameReticleSupported = nil -- nil = not known yet
 local gameReticleLastText = nil
 local gameReticleStatus = nil
+local adsCrosshairSent, adsCrosshairNext = nil, 0
 
 local function setGameReticleStatus(text)
 	if text == gameReticleStatus then return end
@@ -1415,6 +1417,13 @@ uevrUtils.registerPreEngineTickCallback(function()
 	else
 		if gameReticleLastText ~= "0" then pcall(sendGameReticle, "0") end
 		gameReticleActive = false
+	end
+	-- ADS: the game drops its crosshair unless the held gun's sight says otherwise; BL4AimFix.dll sets that per sight
+	local adsNow = os.clock()
+	local adsOn = configui.getValue("bl4_ret_ads") ~= false and configui.getValue("bl4_ret_game") ~= false and gameReticleSupported ~= false
+	if adsOn ~= adsCrosshairSent or adsNow >= adsCrosshairNext then
+		adsCrosshairSent, adsCrosshairNext = adsOn, adsNow + 2.0 -- repeated: "Reload plugins" forgets it
+		pcall(function() uevr.api:dispatch_custom_event("bl4.ads_crosshair", adsOn and "1" or "0") end)
 	end
 	-- the keys only while the backend is moving the crosshair; otherwise the HUD shows the player's real colours
 	if not gameReticleActive then

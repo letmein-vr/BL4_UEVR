@@ -1,8 +1,11 @@
 {
+    "bl4_ads_immersive": true,
     "bl4_aim_trim_pitch": 0.0,
     "bl4_aim_trim_yaw": -6.684000015258789,
     "bl4_audio_follows_head": true,
     "bl4_block_stick_pitch": true,
+    "bl4_eye_back": 11.187999725341797,
+    "bl4_eye_side": 4.5,
     "bl4_game_grip": true,
     "bl4_gameplay_aim": 1,
     "bl4_grapple_hand_aim": true,
@@ -47,6 +50,7 @@
     "bl4_no_camera_kick": true,
     "bl4_no_camera_shake": true,
     "bl4_ordnance_game_pose": true,
+    "bl4_pip_at_eye": true,
     "bl4_pip_brightness": 0.5619999766349792,
     "bl4_pip_enabled": true,
     "bl4_pip_lens_offset": -0.859000027179718,
@@ -61,6 +65,7 @@
     "bl4_recoil_strength_rot": 1.0,
     "bl4_recoil_tail": 0.35,
     "bl4_recoil_two_handed": true,
+    "bl4_ret_ads": true,
     "bl4_ret_brightness": 1.0,
     "bl4_ret_color": 4294967295,
     "bl4_ret_game": true,
@@ -139,10 +144,14 @@
     "mr_insert_time": 0.15,
     "mr_log": false,
     "mr_marker": true,
-    "mr_marker_brightness": 5.0,
+    "mr_marker_brightness": 5.019000053405762,
     "mr_marker_color": 4278252572,
-    "mr_marker_opacity": 0.54,
-    "mr_marker_size": 7.0,
+    "mr_marker_opacity": 0.5400000214576721,
+    "mr_marker_size": 7.084000110626221,
+    "mr_phys": true,
+    "mr_phys_life": 20.0,
+    "mr_phys_max": 10.0,
+    "mr_phys_spin": 200.0,
     "mr_pouch_loc": [
         8.0,
         -24.0,
@@ -170,6 +179,16 @@
     ],
     "mr_tune_marker_shape": 1,
     "mr_tune_marker_size": 0.0,
+    "mr_tune_phys_box": [
+        0.0,
+        0.0,
+        0.0
+    ],
+    "mr_tune_phys_off": [
+        0.0,
+        0.0,
+        0.0
+    ],
     "mr_tune_seat_loc": [
         0.0,
         0.0,

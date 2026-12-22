@@ -767,6 +767,11 @@ void BL4AimFixPlugin::on_post_calculate_stereo_view_offset(UEVR_StereoRenderingD
 // BehaviorClass asset name must equal the behavior's own class name. Clearing the flag on the live definition was
 // confirmed by xaero 2026-11-05 (gun stays visible in ADS). The scope mask mesh / vignette are hidden by
 // scripts/bl4_vr_scope.lua.
+//
+// Crosshair while aiming (2026-12-22): the game stops drawing its HUD crosshair in ADS unless the same definition has
+// bShowCrosshairWhenZoomed (WeaponBehaviorDef_Zoom, +0x64; 0 on every sight seen). The VR reticule is that crosshair,
+// moved onto the barrel by the backend, so it vanished in ADS. Setting the flag on the live definition was confirmed by
+// a live test (Daedalus AR). Panel option bl4_ret_ads, sent by scripts/bl4_main.lua as "bl4.ads_crosshair" = "1" / "0".
 
 namespace {
 constexpr size_t SIGHT_DEF_PTR_OFFSET = 0x38;
@@ -780,11 +785,11 @@ bool seh_read_u64(const void* p, uint64_t& out) {
     }
 }
 
-// 1 -> 0 only (a plain bool); returns true when it changed the byte
-bool seh_clear_bool(uint8_t* p) {
+// from -> to only (a plain bool); returns true when it changed the byte
+bool seh_switch_bool(uint8_t* p, uint8_t from, uint8_t to) {
     __try {
-        if (*(volatile uint8_t*)p != 1) return false;
-        *(volatile uint8_t*)p = 0;
+        if (*(volatile uint8_t*)p != from) return false;
+        *(volatile uint8_t*)p = to;
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
@@ -793,7 +798,8 @@ bool seh_clear_bool(uint8_t* p) {
 } // namespace
 
 void BL4AimFixPlugin::update_scope_weapon_hide() {
-    if (!m_cfg.show_weapon_when_scoped || m_sight_hide_offset == -2) return;
+    if (m_sight_hide_offset == -2) return;
+    if (!m_cfg.show_weapon_when_scoped && !m_ads_crosshair && m_crosshair_defs.empty()) return;
     auto pawn = API::get()->get_local_pawn(0);
     if (pawn == nullptr) return;
     static auto s_statics_class = API::get()->find_uobject<API::UClass>(L"Class /Script/GbxWeapon.WeaponStatics");
@@ -823,7 +829,10 @@ void BL4AimFixPlugin::update_scope_weapon_hide() {
         }
         m_sight_hide_offset = hide->get_offset();
         m_sight_class_name_offset = cls->get_offset() + 16; // FSoftObjectPtr: weak ptr (8), package FName (8), asset FName
-        API::get()->log_info("BL4AimFix[scope]: bHideWeapon +0x%X, BehaviorClass asset name +0x%X", m_sight_hide_offset, m_sight_class_name_offset);
+        auto crosshair = def->find_property(L"bShowCrosshairWhenZoomed");
+        m_sight_crosshair_offset = crosshair != nullptr ? crosshair->get_offset() : -1;
+        API::get()->log_info("BL4AimFix[scope]: bHideWeapon +0x%X, BehaviorClass asset name +0x%X, bShowCrosshairWhenZoomed +0x%X",
+            m_sight_hide_offset, m_sight_class_name_offset, m_sight_crosshair_offset);
     }
 
     auto behaviors = weapon->get_property_data<API::TArray<API::UObject*>>(L"behaviors");
@@ -842,7 +851,17 @@ void BL4AimFixPlugin::update_scope_weapon_hide() {
             }
             continue;
         }
-        if (seh_clear_bool((uint8_t*)def_ptr + m_sight_hide_offset)) {
+        if (m_sight_crosshair_offset > 0) {
+            auto flag = (uint8_t*)def_ptr + m_sight_crosshair_offset;
+            auto ours = std::find(m_crosshair_defs.begin(), m_crosshair_defs.end(), def_ptr);
+            if (m_ads_crosshair) {
+                if (seh_switch_bool(flag, 0, 1) && ours == m_crosshair_defs.end()) m_crosshair_defs.push_back(def_ptr);
+            } else if (ours != m_crosshair_defs.end()) {
+                seh_switch_bool(flag, 1, 0);
+                m_crosshair_defs.erase(ours);
+            }
+        }
+        if (m_cfg.show_weapon_when_scoped && seh_switch_bool((uint8_t*)def_ptr + m_sight_hide_offset, 1, 0)) {
             ++m_sight_defs_cleared;
             API::get()->log_info("BL4AimFix[scope]: %ls: bHideWeapon cleared (definition %llX, %u so far)",
                 object_name(b).c_str(), (unsigned long long)def_ptr, m_sight_defs_cleared);
@@ -927,6 +946,14 @@ void BL4AimFixPlugin::on_custom_event(const char* event_name, const char* event_
     if (event_name == nullptr || event_data == nullptr) return;
     if (std::strcmp(event_name, "bl4.vehicle_gaze_aim") == 0) { // scripts/bl4_vr_vehicle.lua: option state on change
         m_vehicle_gaze_enabled = event_data[0] == '1';
+        return;
+    }
+    if (std::strcmp(event_name, "bl4.ads_crosshair") == 0) {
+        const bool on = event_data[0] == '1';
+        if (on != m_ads_crosshair) {
+            m_ads_crosshair = on;
+            m_scope_next_check = 0.0; // the held gun at once
+        }
         return;
     }
     if (std::strcmp(event_name, "bl4.grapple_hand_aim") == 0) {

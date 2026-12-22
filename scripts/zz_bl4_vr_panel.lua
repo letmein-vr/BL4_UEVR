@@ -24,8 +24,9 @@ local DEV_RULES = {
     ["Vehicles"]          = true,
     ["Hands"]             = { "bl4_hands_mode", "bl4_hands_mode_status" },
     ["Two-Handed Aiming"] = { "bl4_th_enabled", "bl4_th_grab_button" },
+    ["Gun at the Eye"]    = { "bl4_ads_immersive", "bl4_pip_at_eye", "bl4_eye_back", "bl4_eye_side" },
     ["Recoil"]            = { "bl4_recoil_enabled", "bl4_recoil_strength_loc", "bl4_recoil_strength_rot", "bl4_recoil_two_handed" },
-    ["Manual Reload"]     = { "mr_enabled", "mr_rack", "mr_status" },
+    ["Manual Reload"]     = { "mr_enabled", "mr_rack", "mr_phys", "mr_status" },
     ["Manual Reload - Analysis"] = true,
     ["Manual Reload - Tuning (this gun)"] = true,
 }

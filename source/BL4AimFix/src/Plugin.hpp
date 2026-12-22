@@ -128,6 +128,10 @@ private:
     int32_t m_sight_hide_offset{-1};      // WeaponBehaviorDef_Sight.bHideWeapon (reflection); -2 = not found
     int32_t m_sight_class_name_offset{-1}; // WeaponBehaviorDef.BehaviorClass AssetName FName (reflection + 16)
     uint32_t m_sight_defs_cleared{0};
+    // the game's crosshair while aiming down sights (WeaponBehaviorDef_Zoom.bShowCrosshairWhenZoomed), panel option
+    int32_t m_sight_crosshair_offset{-1}; // reflection; -1 = not found
+    bool m_ads_crosshair{false};          // "bl4.ads_crosshair" from scripts/bl4_main.lua
+    std::vector<uint64_t> m_crosshair_defs; // definitions this plugin switched on (only those are switched back)
     bool capture_context(uevr::API::UObject* weapon, ShotContext& ctx);
     uevr::API::UObject* resolve_weak(const uint8_t* weak) const;
     bool is_weapon(uevr::API::UObject* obj);
